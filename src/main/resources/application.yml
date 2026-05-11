@@ -1,0 +1,96 @@
+server:
+  port: ${PORT:8080}
+  address: 0.0.0.0
+
+spring:
+  application:
+    name: waste-platform
+  datasource:
+    url: ${DB_URL:}
+    username: ${DB_USER:}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      url: ${REDIS_URL:}
+      repositories:
+        enabled: false
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    clean-disabled: true
+
+app:
+  area:
+    root-id: ${ROOT_ID:11111111-1111-1111-1111-111111111111}
+  email:
+    provider: ${EMAIL_PROVIDER:RESEND}
+    api-key: ${EMAIL_API_KEY:}
+    from: ${EMAIL_FROM:no-reply@example.com}
+    from-name: ${EMAIL_FROM_NAME:Crowdsourced Waste Platform}
+    resend-url: ${EMAIL_RESEND_URL:https://api.resend.com/emails}
+    brevo-url: ${EMAIL_BREVO_URL:https://api.brevo.com/v3/smtp/email}
+    timeout-ms: ${EMAIL_TIMEOUT_MS:5000}
+  jwt:
+    secret: ${JWT_SECRET:change-me-change-me-change-me-change-me}
+    access-token-exp-minutes: 30
+    refresh-token-exp-days: 14
+  rate-limit:
+    citizen-reports:
+      max-requests: 5
+      window-seconds: 60
+  duplicate-report:
+    lookback-minutes: 10
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+
+logging:
+  level:
+    org.springframework.security: INFO
+
+management:
+  endpoints:
+    web:
+      base-path: /actuator
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    prometheus:
+      enabled: true
+    health:
+      probes:
+        enabled: true
+      show-details: always
+      show-components: always
+  health:
+    db:
+      enabled: true
+    redis:
+      enabled: false
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http:
+          server:
+            requests: true
+
+info:
+  app:
+    name: ${spring.application.name}
+    env: ${APP_ENV:local}
